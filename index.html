@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Car Maintenance Tracker</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Car Maintenance Tracker">
+    <meta name="description" content="Track your vehicle maintenance, oil changes, service records and reminders">
+    <meta name="keywords" content="car maintenance, oil change, vehicle service, maintenance tracker">
+    <meta name="author" content="Car Maintenance Tracker">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- Apple Touch Icons -->
+    <link rel="apple-touch-icon" href="icons/icon-192x192.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152x152.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-192x192.png">
+    <link rel="apple-touch-icon" sizes="167x167" href="icons/icon-152x152.png">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="icons/icon-16x16.png">
+    
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-car"></i> Car Maintenance Tracker</h1>
+            <p>Track oil changes, parts, maintenance records and reminders</p>
+            <div class="header-actions">
+                <button onclick="exportData()" class="btn btn-secondary">
+                    <i class="fas fa-download"></i> Export Data
+                </button>
+                <button onclick="importData()" class="btn btn-secondary">
+                    <i class="fas fa-upload"></i> Import Data
+                </button>
+                <input type="file" id="importFile" accept=".json" style="display: none;" onchange="handleFileImport(event)">
+            </div>
+        </header>
+
+        <nav class="tabs">
+            <button class="tab-btn active" data-tab="dashboard">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+            </button>
+            <button class="tab-btn" data-tab="oil-changes">
+                <i class="fas fa-oil-can"></i> Oil Changes
+            </button>
+            <button class="tab-btn" data-tab="parts">
+                <i class="fas fa-cogs"></i> Parts & Service
+            </button>
+            <button class="tab-btn" data-tab="reminders">
+                <i class="fas fa-bell"></i> Reminders
+            </button>
+            <button class="tab-btn" data-tab="statistics">
+                <i class="fas fa-chart-bar"></i> Statistics
+            </button>
+        </nav>
+
+        <div id="dashboard" class="tab-content active">
+            <div class="dashboard-grid">
+                <div class="card">
+                    <h3><i class="fas fa-info-circle"></i> Vehicle Info</h3>
+                    <input type="text" id="vehicleMake" placeholder="Make" class="form-input">
+                    <input type="text" id="vehicleModel" placeholder="Model" class="form-input">
+                    <input type="text" id="vehicleYear" placeholder="Year" class="form-input">
+                    <input type="text" id="vehicleMileage" placeholder="Current Mileage" class="form-input">
+                    <button onclick="saveVehicleInfo()" class="btn btn-primary">Save</button>
+                </div>
+
+                <div class="card">
+                    <h3><i class="fas fa-exclamation-triangle"></i> Upcoming Maintenance</h3>
+                    <div id="upcomingMaintenance"></div>
+                </div>
+
+                <div class="card">
+                    <h3><i class="fas fa-history"></i> Recent Activity</h3>
+                    <div id="recentActivity"></div>
+                </div>
+
+                <div class="card">
+                    <h3><i class="fas fa-chart-line"></i> Quick Stats</h3>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <span class="stat-number" id="totalOilChanges">0</span>
+                            <span class="stat-label">Oil Changes</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number" id="totalServices">0</span>
+                            <span class="stat-label">Services</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number" id="activeReminders">0</span>
+                            <span class="stat-label">Reminders</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number" id="totalCost">$0</span>
+                            <span class="stat-label">Total Cost</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="oil-changes" class="tab-content">
+            <div class="section-header">
+                <h2><i class="fas fa-oil-can"></i> Oil Change Records</h2>
+                <div class="header-buttons">
+                    <button onclick="showOilSettings()" class="btn btn-secondary">
+                        <i class="fas fa-cog"></i> Settings
+                    </button>
+                    <button onclick="showOilChangeModal()" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Add Oil Change
+                    </button>
+                </div>
+            </div>
+            
+            <div class="oil-settings-panel" id="oilSettingsPanel" style="display: none;">
+                <h3>Oil Change Settings</h3>
+                <div class="settings-grid">
+                    <div class="setting-item">
+                        <label for="oilChangeInterval">Oil Change Interval (miles):</label>
+                        <input type="number" id="oilChangeInterval" value="5000" class="form-input">
+                    </div>
+                    <div class="setting-item">
+                        <label for="defaultOilType">Default Oil Type:</label>
+                        <select id="defaultOilType" class="form-input">
+                            <option value="Conventional">Conventional</option>
+                            <option value="Synthetic" selected>Synthetic</option>
+                            <option value="Synthetic Blend">Synthetic Blend</option>
+                            <option value="High Mileage">High Mileage</option>
+                        </select>
+                    </div>
+                    <button onclick="saveOilSettings()" class="btn btn-primary">Save Settings</button>
+                </div>
+            </div>
+
+            <div id="oilChangeHistory"></div>
+        </div>
+
+        <div id="parts" class="tab-content">
+            <div class="section-header">
+                <h2><i class="fas fa-cogs"></i> Parts & Service Records</h2>
+                <div class="header-buttons">
+                    <button onclick="showPartsInventory()" class="btn btn-secondary">
+                        <i class="fas fa-boxes"></i> Parts Inventory
+                    </button>
+                    <button onclick="showServiceModal()" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Add Service
+                    </button>
+                </div>
+            </div>
+
+            <div class="parts-inventory-panel" id="partsInventoryPanel" style="display: none;">
+                <h3>Parts Inventory</h3>
+                <div class="inventory-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="partName">Part Name:</label>
+                            <input type="text" id="partName" placeholder="e.g., Air Filter" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label for="partNumber">Part Number:</label>
+                            <input type="text" id="partNumber" placeholder="e.g., AF-12345" class="form-input">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="replacementInterval">Replacement Interval (miles):</label>
+                            <input type="number" id="replacementInterval" placeholder="e.g., 15000" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label for="lastReplaced">Last Replaced (miles):</label>
+                            <input type="number" id="lastReplaced" placeholder="e.g., 50000" class="form-input">
+                        </div>
+                    </div>
+                    <button onclick="addPart()" class="btn btn-primary">Add Part</button>
+                </div>
+                <div id="partsInventoryList"></div>
+            </div>
+
+            <div id="serviceHistory"></div>
+        </div>
+
+        <div id="reminders" class="tab-content">
+            <div class="section-header">
+                <h2><i class="fas fa-bell"></i> Maintenance Reminders</h2>
+                <div class="header-buttons">
+                    <div class="reminder-filters">
+                        <button class="filter-btn active" data-filter="all">All</button>
+                        <button class="filter-btn" data-filter="overdue">Overdue</button>
+                        <button class="filter-btn" data-filter="upcoming">Upcoming</button>
+                        <button class="filter-btn" data-filter="completed">Completed</button>
+                    </div>
+                    <button onclick="showReminderModal()" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Add Reminder
+                    </button>
+                </div>
+            </div>
+            <div id="remindersList"></div>
+        </div>
+
+        <div id="statistics" class="tab-content">
+            <div class="section-header">
+                <h2><i class="fas fa-chart-bar"></i> Maintenance Statistics</h2>
+                <button onclick="generateReport()" class="btn btn-primary">
+                    <i class="fas fa-file-pdf"></i> Generate Report
+                </button>
+            </div>
+            
+            <div class="stats-container">
+                <div class="stats-card">
+                    <h3>Cost Analysis</h3>
+                    <div class="cost-breakdown">
+                        <div class="cost-item">
+                            <span class="cost-label">Total Spent:</span>
+                            <span class="cost-value" id="totalSpent">$0</span>
+                        </div>
+                        <div class="cost-item">
+                            <span class="cost-label">Average per Service:</span>
+                            <span class="cost-value" id="avgServiceCost">$0</span>
+                        </div>
+                        <div class="cost-item">
+                            <span class="cost-label">This Year:</span>
+                            <span class="cost-value" id="thisYearCost">$0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stats-card">
+                    <h3>Maintenance Frequency</h3>
+                    <div class="frequency-stats">
+                        <div class="freq-item">
+                            <span class="freq-label">Oil Changes:</span>
+                            <span class="freq-value" id="oilChangeFreq">0</span>
+                        </div>
+                        <div class="freq-item">
+                            <span class="freq-label">Services:</span>
+                            <span class="freq-value" id="serviceFreq">0</span>
+                        </div>
+                        <div class="freq-item">
+                            <span class="freq-label">Miles Driven:</span>
+                            <span class="freq-value" id="milesDriven">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stats-card">
+                    <h3>Reminder Status</h3>
+                    <div class="reminder-stats">
+                        <div class="reminder-item">
+                            <span class="reminder-label">Active:</span>
+                            <span class="reminder-value" id="activeRemindersCount">0</span>
+                        </div>
+                        <div class="reminder-item">
+                            <span class="reminder-label">Overdue:</span>
+                            <span class="reminder-value overdue" id="overdueRemindersCount">0</span>
+                        </div>
+                        <div class="reminder-item">
+                            <span class="reminder-label">Completed:</span>
+                            <span class="reminder-value completed" id="completedRemindersCount">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="charts-container">
+                <div class="chart-card">
+                    <h3>Monthly Costs</h3>
+                    <canvas id="monthlyCostChart"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3>Service Types</h3>
+                    <canvas id="serviceTypeChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Oil Change Modal -->
+    <div id="oilChangeModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeOilChangeModal()">&times;</span>
+            <h2>Add Oil Change Record</h2>
+            <form id="oilChangeForm">
+                <div class="form-group">
+                    <label for="oilChangeDate">Date:</label>
+                    <input type="date" id="oilChangeDate" required class="form-input">
+                </div>
+                <div class="form-group">
+                    <label for="oilChangeMileage">Mileage:</label>
+                    <input type="number" id="oilChangeMileage" placeholder="e.g., 50000" required class="form-input">
+                </div>
+                <div class="form-group">
+                    <label for="oilChangeType">Oil Type:</label>
+                    <select id="oilChangeType" class="form-input">
+                        <option value="Conventional">Conventional</option>
+                        <option value="Synthetic" selected>Synthetic</option>
+                        <option value="Synthetic Blend">Synthetic Blend</option>
+                        <option value="High Mileage">High Mileage</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="oilChangeCost">Cost ($):</label>
+                    <input type="number" id="oilChangeCost" placeholder="e.g., 45.00" step="0.01" class="form-input">
+                </div>
+                <div class="form-group">
+                    <label for="oilChangeNotes">Notes:</label>
+                    <textarea id="oilChangeNotes" placeholder="Any additional notes..." class="form-input"></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Save Oil Change</button>
+                    <button type="button" onclick="closeOilChangeModal()" class="btn btn-secondary">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Service Modal -->
+    <div id="serviceModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeServiceModal()">&times;</span>
+            <h2>Add Service Record</h2>
+            <form id="serviceForm">
+                <div class="form-group">
+                    <label for="serviceDate">Date:</label>
+                    <input type="date" id="serviceDate" required class="form-input">
+                </div>
+                <div class="form-group">
+                    <label for="serviceType">Service Type:</label>
+                    <input type="text" id="serviceType" placeholder="e.g., Brake Replacement" required class="form-input">
+                </div>
+                <div class="form-group">
+                    <label for="serviceMileage">Mileage:</label>
+                    <input type="number" id="serviceMileage" placeholder="e.g., 50000" required class="form-input">
+                </div>
+                <div class="form-group">
+                    <label for="serviceCost">Cost ($):</label>
+                    <input type="number" id="serviceCost" placeholder="e.g., 150.00" step="0.01" class="form-input">
+                </div>
+                <div class="form-group">
+                    <label for="serviceLocation">Service Location:</label>
+                    <input type="text" id="serviceLocation" placeholder="e.g., Local Garage" class="form-input">
+                </div>
+                <div class="form-group">
+                    <label for="serviceNotes">Notes:</label>
+                    <textarea id="serviceNotes" placeholder="Any additional notes..." class="form-input"></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Save Service</button>
+                    <button type="button" onclick="closeServiceModal()" class="btn btn-secondary">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Reminder Modal -->
+    <div id="reminderModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeReminderModal()">&times;</span>
+            <h2>Add Maintenance Reminder</h2>
+            <form id="reminderForm">
+                <div class="form-group">
+                    <label for="reminderTitle">Title:</label>
+                    <input type="text" id="reminderTitle" placeholder="e.g., Replace Air Filter" required class="form-input">
+                </div>
+                <div class="form-group">
+                    <label for="reminderType">Type:</label>
+                    <select id="reminderType" class="form-input" onchange="toggleReminderFields()">
+                        <option value="mileage">Mileage-based</option>
+                        <option value="date">Date-based</option>
+                    </select>
+                </div>
+                <div class="form-group" id="mileageGroup">
+                    <label for="reminderMileage">Target Mileage:</label>
+                    <input type="number" id="reminderMileage" placeholder="e.g., 55000" class="form-input">
+                </div>
+                <div class="form-group" id="dateGroup" style="display: none;">
+                    <label for="reminderDate">Target Date:</label>
+                    <input type="date" id="reminderDate" class="form-input">
+                </div>
+                <div class="form-group">
+                    <label for="reminderPriority">Priority:</label>
+                    <select id="reminderPriority" class="form-input">
+                        <option value="low">Low</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="high">High</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="reminderNotes">Notes:</label>
+                    <textarea id="reminderNotes" placeholder="Any additional notes..." class="form-input"></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Save Reminder</button>
+                    <button type="button" onclick="closeReminderModal()" class="btn btn-secondary">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
+    
+    <!-- Service Worker Registration -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then((registration) => {
+                        console.log('SW registered: ', registration);
+                    })
+                    .catch((registrationError) => {
+                        console.log('SW registration failed: ', registrationError);
+                    });
+            });
+        }
+        
+        // PWA Install Prompt
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            showInstallButton();
+        });
+        
+        function showInstallButton() {
+            const installButton = document.createElement('button');
+            installButton.textContent = '📱 Install App';
+            installButton.className = 'btn btn-primary';
+            installButton.style.cssText = `
+                position: fixed;
+                bottom: 20px;
+                right: 20px;
+                z-index: 1000;
+                padding: 12px 20px;
+                border-radius: 25px;
+                box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            `;
+            installButton.onclick = installApp;
+            document.body.appendChild(installButton);
+        }
+        
+        function installApp() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        console.log('User accepted the install prompt');
+                    }
+                    deferredPrompt = null;
+                });
+            }
+        }
+    </script>
+</body>
+</html> 

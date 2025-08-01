@@ -1,0 +1,31 @@
+{
+  "name": "car-maintenance-tracker",
+  "version": "1.0.0",
+  "description": "A comprehensive car maintenance tracking application",
+  "main": "index.html",
+  "scripts": {
+    "start": "http-server -p 8080 -c-1",
+    "build": "echo 'Build complete'",
+    "deploy": "echo 'Deploy to your preferred platform'"
+  },
+  "keywords": [
+    "car",
+    "maintenance",
+    "tracker",
+    "oil-change",
+    "service",
+    "reminders",
+    "pwa",
+    "mobile-app"
+  ],
+  "author": "Car Maintenance Tracker",
+  "license": "MIT",
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/car-maintenance-tracker.git"
+  },
+  "homepage": "https://yourusername.github.io/car-maintenance-tracker"
+} 
